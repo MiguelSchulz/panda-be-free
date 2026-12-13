@@ -139,6 +139,81 @@ struct PrinterCommandTests {
         #expect(preset.temperature == expected)
     }
 
+    // MARK: - Print Error Replies
+
+    @Test("Error replies carry the code as a decimal string and the job id",
+          arguments: [("resume", 0), ("stop", 1), ("ignore", 2)])
+    func errorReplies(command: String, index: Int) {
+        let commands: [PrinterCommand] = [
+            .resumeAfterError(code: 0x0500_8062, jobId: "123"),
+            .stopAfterError(code: 0x0500_8062, jobId: "123"),
+            .ignoreError(code: 0x0500_8062, jobId: "123"),
+        ]
+        let printData = deserialize(commands[index])["print"] as? [String: Any]
+        #expect(printData?["command"] as? String == command)
+        #expect(printData?["err"] as? String == "83918946")
+        #expect(printData?["param"] as? String == "reserve")
+        #expect(printData?["job_id"] as? String == "123")
+    }
+
+    @Test("Idle ignore command")
+    func ignoreIdleError() {
+        let printData = deserialize(.ignoreIdleError(code: 0x0500_8062))["print"] as? [String: Any]
+        #expect(printData?["command"] as? String == "idle_ignore")
+        #expect(printData?["err"] as? String == "83918946")
+        #expect(printData?["type"] as? Int == 0)
+    }
+
+    @Test("Clean print error command")
+    func cleanPrintError() {
+        let printData = deserialize(.cleanPrintError(code: 0x0500_8062, subtaskId: "456"))["print"] as? [String: Any]
+        #expect(printData?["command"] as? String == "clean_print_error")
+        #expect(printData?["print_error"] as? Int == 0x0500_8062)
+        #expect(printData?["subtask_id"] as? String == "456")
+    }
+
+    @Test("Close error dialog is a system uiop with the hex code")
+    func closeErrorDialog() {
+        let dict = deserialize(.closeErrorDialog(code: 0x0500_8062))
+        #expect(dict["print"] == nil)
+        let systemData = dict["system"] as? [String: Any]
+        #expect(systemData?["command"] as? String == "uiop")
+        #expect(systemData?["name"] as? String == "print_error")
+        #expect(systemData?["action"] as? String == "close")
+        #expect(systemData?["type"] as? String == "dialog")
+        #expect(systemData?["source"] as? Int == 1)
+        #expect(systemData?["err"] as? String == "05008062")
+    }
+
+    @Test("AMS control command")
+    func amsControl() {
+        let printData = deserialize(.amsControl(.done))["print"] as? [String: Any]
+        #expect(printData?["command"] as? String == "ams_control")
+        #expect(printData?["param"] as? String == "done")
+        #expect(printData?["mc_remind_disable"] == nil)
+    }
+
+    @Test("AMS control command with reminder disabled")
+    func amsControlRemindDisable() {
+        let printData = deserialize(.amsControl(.resume, remindDisable: true))["print"] as? [String: Any]
+        #expect(printData?["param"] as? String == "resume")
+        #expect(printData?["mc_remind_disable"] as? Bool == true)
+    }
+
+    @Test("Parameterless dialog commands",
+          arguments: [("refresh_nozzle", 0), ("buzzer_ctrl", 1), ("auto_stop_ams_dry", 2), ("close_air_filt", 3)])
+    func parameterlessCommands(command: String, index: Int) {
+        let commands: [PrinterCommand] = [.refreshNozzle, .stopBuzzer, .autoStopAMSDrying, .disableAirPurification]
+        let printData = deserialize(commands[index])["print"] as? [String: Any]
+        #expect(printData?["command"] as? String == command)
+    }
+
+    @Test("Stop buzzer turns the buzzer off")
+    func stopBuzzerMode() {
+        let printData = deserialize(.stopBuzzer)["print"] as? [String: Any]
+        #expect(printData?["mode"] as? Int == 0)
+    }
+
     // MARK: - Helpers
 
     private func deserialize(_ command: PrinterCommand) -> [String: Any] {

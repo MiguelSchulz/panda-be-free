@@ -113,6 +113,13 @@ struct BambuPrinterTests {
         #expect(printer.family.models.contains(printer))
     }
 
+    @Test("Serial prefixes are three characters and unique")
+    func serialPrefixes() {
+        let prefixes = BambuPrinter.allCases.map(\.serialPrefix)
+        #expect(prefixes.allSatisfy { $0.count == 3 })
+        #expect(Set(prefixes).count == prefixes.count)
+    }
+
     @Test("Codable round-trip", arguments: BambuPrinter.allCases)
     func codableRoundTrip(printer: BambuPrinter) throws {
         let data = try JSONEncoder().encode(printer)

@@ -169,6 +169,23 @@ struct MQTTPayloadTests {
         #expect(payload?.airductMode == 1)
     }
 
+    // MARK: - Print Error
+
+    @Test("Parses print_error, job_id and subtask_id")
+    func printError() {
+        let payload = parsePayload(["print_error": 0x0500_8062, "job_id": "123", "subtask_id": "456"])
+        #expect(payload?.printError == 0x0500_8062)
+        #expect(payload?.jobId == "123")
+        #expect(payload?.subtaskId == "456")
+    }
+
+    @Test("Parses numeric job_id and subtask_id")
+    func numericIds() {
+        let payload = parsePayload(["job_id": 123, "subtask_id": 456])
+        #expect(payload?.jobId == "123")
+        #expect(payload?.subtaskId == "456")
+    }
+
     // MARK: - Partial Updates
 
     @Test("All fields remain nil when not present")

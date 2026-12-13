@@ -61,6 +61,10 @@ final class DashboardViewModel {
     var showStopDryingConfirmation = false
     var stoppingDryingAmsId: Int?
 
+    // Printer dialog (print_error)
+    var activePrintError: PrintError?
+    private var handledPrintErrorCode: Int?
+
     private let mqttService: any MQTTServiceProtocol
     private let notificationScheduler: any NotificationScheduling
     private let liveActivityManager: any LiveActivityManaging
@@ -162,6 +166,9 @@ final class DashboardViewModel {
                         let stageName = PreparationStages.name(for: stg) ?? "unknown"
                         appLog(.warning, category: category ?? "Printer", "Printer issue detected: \(stageName) (stg_cur: \(stg))")
                     }
+                }
+                if payload.printError != nil {
+                    self.updatePrintError()
                 }
                 // Sync light state from printer, but ignore for 3s after
                 // a local toggle to prevent the old state snapping back
@@ -309,6 +316,9 @@ final class DashboardViewModel {
         lastScheduledPrintMinutes = nil
         lastScheduledDryingMinutes = [:]
         lastScheduledStatus = nil
+        // An answer given while disconnected never reaches the printer; let pushall show the dialog again.
+        activePrintError = nil
+        handledPrintErrorCode = nil
     }
 
     /// Disconnect and clear all saved configuration, returning to onboarding.
@@ -568,6 +578,50 @@ final class DashboardViewModel {
         mqttService.sendCommand(.stopDrying(amsId: amsId))
         showStopDryingConfirmation = false
         stoppingDryingAmsId = nil
+    }
+}
+
+// MARK: - Print Error Dialog
+
+extension DashboardViewModel {
+    /// Shows each code once, like Bambu Studio: a code the user already answered stays hidden until the printer clears it.
+    func updatePrintError() {
+        let code = printerState.printError
+        guard code > 0 else {
+            activePrintError = nil
+            handledPrintErrorCode = nil
+            return
+        }
+        guard code != activePrintError?.code, code != handledPrintErrorCode else { return }
+
+        let config = PrinterConfig.fromSharedSettings()
+        let error = PrintErrorCatalog.shared.error(code: code, serial: config.serial, model: config.printerModel)
+        guard !error.isInternal else {
+            handledPrintErrorCode = code
+            return
+        }
+        appLog(.warning, category: logCategory, "Printer dialog \(error.formattedCode): \(error.message ?? "unknown code")")
+        activePrintError = error
+    }
+
+    func performPrintErrorAction(_ action: PrintErrorAction, for error: PrintError) {
+        appLog(.info, category: logCategory, "Printer dialog \(error.formattedCode) action: \(action)")
+        mqttService.sendCommand(action.command(for: error, jobId: printerState.jobId, subtaskId: printerState.subtaskId))
+        closePrintError(error)
+    }
+
+    func dismissPrintError(_ error: PrintError) {
+        appLog(.info, category: logCategory, "Printer dialog \(error.formattedCode) dismissed")
+        closePrintError(error)
+    }
+
+    // Bambu Studio sends the close notice after every button as well, not just on dismiss.
+    private func closePrintError(_ error: PrintError) {
+        mqttService.sendCommand(.closeErrorDialog(code: error.code))
+        handledPrintErrorCode = error.code
+        if activePrintError?.code == error.code {
+            activePrintError = nil
+        }
     }
 }
 

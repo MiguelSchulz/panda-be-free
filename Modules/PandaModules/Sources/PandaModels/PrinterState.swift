@@ -26,6 +26,9 @@ public final class PrinterState {
     public var airductMode: Int = -1 // -1=unknown, 0=cooling, 1=heating
 
     public var homeFlag = 0 // 0 = not homed, non-zero = homed
+    public var printError = 0 // 0 = no dialog pending
+    public var jobId = ""
+    public var subtaskId = ""
     public var chamberLightOn = false
 
     // AMS
@@ -88,6 +91,9 @@ public final class PrinterState {
         }
         if let v = payload.airductMode { airductMode = v }
         if let v = payload.homeFlag { homeFlag = v }
+        if let v = payload.printError { printError = v }
+        if let v = payload.jobId { jobId = v }
+        if let v = payload.subtaskId { subtaskId = v }
         if let v = payload.chamberLightOn { chamberLightOn = v }
 
         // AMS active tray

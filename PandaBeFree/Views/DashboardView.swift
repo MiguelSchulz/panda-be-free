@@ -70,6 +70,30 @@ struct DashboardView: View {
         } message: {
             Text(connectionErrorMessage)
         }
+        .alert(
+            Text(viewModel.activePrintError?.severity.title ?? PrintError.Severity.unknown.title),
+            // Every button closes the dialog itself; the setter must not, or it could race the button's command.
+            isPresented: Binding(get: { viewModel.activePrintError != nil }, set: { _ in }),
+            presenting: viewModel.activePrintError
+        ) { error in
+            ForEach(error.actions) { action in
+                Button(role: action.isDestructive ? .destructive : nil) {
+                    viewModel.performPrintErrorAction(action, for: error)
+                } label: {
+                    Text(action.label)
+                }
+            }
+            Button("Close", role: .cancel) {
+                viewModel.dismissPrintError(error)
+            }
+        } message: { error in
+            Text(printErrorMessage(error))
+        }
+    }
+
+    private func printErrorMessage(_ error: PrintError) -> String {
+        let message = error.message ?? String(localized: "The printer is waiting for a response this app doesn't recognize. Check the printer screen.")
+        return message + "\n\n" + String(localized: "Error code: \(error.formattedCode)")
     }
 
     private var dashboardContent: some View {

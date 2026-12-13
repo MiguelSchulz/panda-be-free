@@ -198,6 +198,7 @@ public final class PandaMQTTService: MQTTServiceProtocol, @unchecked Sendable {
         track("layer_num", old: o.layerNum, new: new.layerNum)
         track("total_layer_num", old: o.totalLayerNum, new: new.totalLayerNum)
         track("home_flag", old: o.homeFlag, new: new.homeFlag)
+        track("print_error", old: o.printError, new: new.printError)
         track("chamber_light", old: o.chamberLightOn, new: new.chamberLightOn)
         track("airduct_mode", old: o.airductMode, new: new.airductMode)
         track("tray_now", old: o.trayNow, new: new.trayNow)

@@ -509,6 +509,119 @@ struct DashboardViewModelTests {
         #expect(config.printerType == SharedSettings.printerType)
     }
 
+    // MARK: - Print Error Dialog
+
+    // Not in the catalog for any model, so the result doesn't depend on SharedSettings.
+    private let unknownErrorCode = 0x0123_4567
+
+    @Test("print_error shows the printer dialog")
+    func printErrorShowsDialog() {
+        let vm = DashboardViewModel(mqttService: MockMQTTService())
+        vm.printerState.printError = unknownErrorCode
+        vm.updatePrintError()
+        #expect(vm.activePrintError?.code == unknownErrorCode)
+        #expect(vm.activePrintError?.message == nil)
+    }
+
+    @Test("print_error 0 hides the dialog without sending anything")
+    func printErrorClearedByPrinter() {
+        let mock = MockMQTTService()
+        let vm = DashboardViewModel(mqttService: mock)
+        vm.printerState.printError = unknownErrorCode
+        vm.updatePrintError()
+
+        vm.printerState.printError = 0
+        vm.updatePrintError()
+        #expect(vm.activePrintError == nil)
+        #expect(mock.sentCommands.isEmpty)
+    }
+
+    @Test("Dialog action sends its command, then the close notice")
+    func printErrorAction() {
+        let mock = MockMQTTService()
+        let vm = DashboardViewModel(mqttService: mock)
+        vm.printerState.jobId = "job-1"
+        let error = PrintError(code: unknownErrorCode, message: nil, actions: [.resumePrinting])
+        vm.activePrintError = error
+
+        vm.performPrintErrorAction(.resumePrinting, for: error)
+
+        #expect(mock.sentCommands.count == 2)
+        assertCommand(mock.sentCommands.first, is: .resumeAfterError(code: unknownErrorCode, jobId: "job-1"))
+        assertCommand(mock.sentCommands.last, is: .closeErrorDialog(code: unknownErrorCode))
+        #expect(vm.activePrintError == nil)
+    }
+
+    @Test("Closing the dialog sends only the close notice")
+    func printErrorDismiss() throws {
+        let mock = MockMQTTService()
+        let vm = DashboardViewModel(mqttService: mock)
+        vm.printerState.printError = unknownErrorCode
+        vm.updatePrintError()
+        let error = try #require(vm.activePrintError)
+
+        vm.dismissPrintError(error)
+
+        #expect(mock.sentCommands.count == 1)
+        assertCommand(mock.lastCommand, is: .closeErrorDialog(code: unknownErrorCode))
+        #expect(vm.activePrintError == nil)
+    }
+
+    @Test("Answered code stays hidden until the printer clears it")
+    func printErrorShownOnce() throws {
+        let vm = DashboardViewModel(mqttService: MockMQTTService())
+        vm.printerState.printError = unknownErrorCode
+        vm.updatePrintError()
+        try vm.dismissPrintError(#require(vm.activePrintError))
+
+        vm.updatePrintError()
+        #expect(vm.activePrintError == nil)
+
+        vm.printerState.printError = 0
+        vm.updatePrintError()
+        vm.printerState.printError = unknownErrorCode
+        vm.updatePrintError()
+        #expect(vm.activePrintError?.code == unknownErrorCode)
+    }
+
+    @Test("Internal code is never shown")
+    func printErrorInternalCode() {
+        let savedSerial = SharedSettings.printerSerial
+        defer { SharedSettings.printerSerial = savedSerial }
+        SharedSettings.printerSerial = "22E00A123456789"
+        let vm = DashboardViewModel(mqttService: MockMQTTService())
+
+        // 0500-8030 has an empty text in Bambu's P2S dictionary
+        vm.printerState.printError = 0x0500_8030
+        vm.updatePrintError()
+        #expect(vm.activePrintError == nil)
+    }
+
+    @Test("Disconnect forgets the dialog so it shows again after reconnect")
+    func printErrorAfterDisconnect() throws {
+        let vm = DashboardViewModel(mqttService: MockMQTTService())
+        vm.printerState.printError = unknownErrorCode
+        vm.updatePrintError()
+        try vm.dismissPrintError(#require(vm.activePrintError))
+
+        vm.disconnectAll()
+        #expect(vm.activePrintError == nil)
+        vm.updatePrintError()
+        #expect(vm.activePrintError?.code == unknownErrorCode)
+    }
+
+    @Test("A different code shows a new dialog after an answered one")
+    func printErrorNewCode() throws {
+        let vm = DashboardViewModel(mqttService: MockMQTTService())
+        vm.printerState.printError = unknownErrorCode
+        vm.updatePrintError()
+        try vm.dismissPrintError(#require(vm.activePrintError))
+
+        vm.printerState.printError = unknownErrorCode + 1
+        vm.updatePrintError()
+        #expect(vm.activePrintError?.code == unknownErrorCode + 1)
+    }
+
     // MARK: - Helpers
 
     private func assertCommand(_ actual: PrinterCommand?, is expected: PrinterCommand, sourceLocation: SourceLocation = #_sourceLocation) {

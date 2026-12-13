@@ -149,6 +149,23 @@ struct PrinterStateTests {
         #expect(cs.chamberTemp == 38)
     }
 
+    @Test("apply() stores print error and job ids")
+    func printError() {
+        let state = PrinterState()
+        var payload = PandaMQTTPayload()
+        payload.printError = 0x0500_8062
+        payload.jobId = "123"
+        payload.subtaskId = "456"
+
+        state.apply(payload)
+        #expect(state.printError == 0x0500_8062)
+        #expect(state.jobId == "123")
+        #expect(state.subtaskId == "456")
+
+        state.apply(PandaMQTTPayload())
+        #expect(state.printError == 0x0500_8062) // unchanged
+    }
+
     @Test("contentState default values produce idle status")
     func contentStateDefault() {
         let state = PrinterState()

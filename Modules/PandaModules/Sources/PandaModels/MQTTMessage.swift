@@ -76,6 +76,9 @@ public struct PandaMQTTPayload {
     public var heatbreakFanSpeed: Int? // 0–255 (converted from 0–15)
     public var airductMode: Int? // device.airduct.modeCur (0=cooling, 1=heating)
     public var homeFlag: Int? // 0 = not homed, non-zero = homed
+    public var printError: Int? // 0 = no dialog pending
+    public var jobId: String?
+    public var subtaskId: String?
 
     // AMS
     public var amsUnits: [AMSParsedUnit]?
@@ -113,6 +116,9 @@ public struct PandaMQTTPayload {
         payload.stgCur = printData["stg_cur"] as? Int
         payload.subtaskName = printData["subtask_name"] as? String
         payload.homeFlag = printData["home_flag"] as? Int
+        payload.printError = printData["print_error"] as? Int
+        payload.jobId = Self.stringValue(printData["job_id"])
+        payload.subtaskId = Self.stringValue(printData["subtask_id"])
 
         // Layer num can be at top level or nested under "3D"
         payload.layerNum = printData["layer_num"] as? Int
@@ -237,6 +243,12 @@ public struct PandaMQTTPayload {
         var payload = PandaMQTTPayload()
         payload.amsModuleVersions = amsModules
         return payload
+    }
+
+    // Firmware sends ids as strings or numbers depending on model.
+    private static func stringValue(_ value: Any?) -> String? {
+        if let string = value as? String { return string }
+        return (value as? NSNumber)?.stringValue
     }
 
     /// Convert raw 0–15 string value to 0–255 (OrcaSlicer formula)

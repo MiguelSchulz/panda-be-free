@@ -120,4 +120,22 @@ public enum BambuPrinter: String, CaseIterable, Identifiable, Codable, Sendable 
         default: false
         }
     }
+
+    /// First three characters of the serial number (`sn_prefix` in Bambu Studio's printer definitions).
+    public var serialPrefix: String {
+        switch self {
+        case .x1: "00W"
+        case .x1c: "00M"
+        case .x1e: "03W"
+        case .p1p: "01S"
+        case .p1s: "01P"
+        case .p2s: "22E"
+        case .a1: "039"
+        case .a1Mini: "030"
+        case .h2c: "31B"
+        case .h2d: "094"
+        case .h2dPro: "239"
+        case .h2s: "093"
+        }
+    }
 }

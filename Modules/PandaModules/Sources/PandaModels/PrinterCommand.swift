@@ -14,6 +14,24 @@ public enum PrinterCommand {
                             trayColor: String, nozzleTempMin: Int, nozzleTempMax: Int)
     case getVersion
     case pushAll
+    // Replies to print error dialogs; payloads follow Bambu Studio's MachineObject::command_hms_* and friends.
+    case resumeAfterError(code: Int, jobId: String)
+    case stopAfterError(code: Int, jobId: String)
+    case ignoreError(code: Int, jobId: String)
+    case ignoreIdleError(code: Int)
+    case cleanPrintError(code: Int, subtaskId: String)
+    case closeErrorDialog(code: Int)
+    case amsControl(AMSControlAction, remindDisable: Bool = false)
+    case refreshNozzle
+    case stopBuzzer
+    case autoStopAMSDrying
+    case disableAirPurification
+
+    public enum AMSControlAction: String, Sendable {
+        case resume
+        case done
+        case abort
+    }
 
     public enum DryingPreset: String, CaseIterable, Identifiable, Sendable {
         case pla = "PLA"
@@ -156,6 +174,50 @@ public enum PrinterCommand {
             ["info": ["sequence_id": sequenceId, "command": "get_version"]]
         case .pushAll:
             ["pushing": ["sequence_id": sequenceId, "command": "pushall"]]
+        case let .resumeAfterError(code, jobId):
+            errorReply(command: "resume", code: code, jobId: jobId, sequenceId: sequenceId)
+        case let .stopAfterError(code, jobId):
+            errorReply(command: "stop", code: code, jobId: jobId, sequenceId: sequenceId)
+        case let .ignoreError(code, jobId):
+            errorReply(command: "ignore", code: code, jobId: jobId, sequenceId: sequenceId)
+        case let .ignoreIdleError(code):
+            ["print": [
+                "sequence_id": sequenceId,
+                "command": "idle_ignore",
+                "err": "\(code)",
+                "type": 0,
+            ] as [String: Any]]
+        case let .cleanPrintError(code, subtaskId):
+            ["print": [
+                "sequence_id": sequenceId,
+                "command": "clean_print_error",
+                "subtask_id": subtaskId,
+                "print_error": code,
+            ] as [String: Any]]
+        case let .closeErrorDialog(code):
+            ["system": [
+                "sequence_id": sequenceId,
+                "command": "uiop",
+                "name": "print_error",
+                "action": "close",
+                "source": 1,
+                "type": "dialog",
+                "err": String(format: "%08X", code),
+            ] as [String: Any]]
+        case let .amsControl(action, remindDisable):
+            ["print": ([
+                "sequence_id": sequenceId,
+                "command": "ams_control",
+                "param": action.rawValue,
+            ] as [String: Any]).merging(remindDisable ? ["mc_remind_disable": true] : [:]) { $1 }]
+        case .refreshNozzle:
+            ["print": ["sequence_id": sequenceId, "command": "refresh_nozzle"]]
+        case .stopBuzzer:
+            ["print": ["sequence_id": sequenceId, "command": "buzzer_ctrl", "mode": 0] as [String: Any]]
+        case .autoStopAMSDrying:
+            ["print": ["sequence_id": sequenceId, "command": "auto_stop_ams_dry"]]
+        case .disableAirPurification:
+            ["print": ["sequence_id": sequenceId, "command": "close_air_filt"]]
         }
 
         return try! JSONSerialization.data(withJSONObject: dict)
@@ -178,6 +240,28 @@ public enum PrinterCommand {
             "amsFilamentSetting(ams: \(amsId), tray: \(trayId), type: \(trayType))"
         case .getVersion: "getVersion"
         case .pushAll: "pushAll"
+        case let .resumeAfterError(code, _): "resumeAfterError(\(code))"
+        case let .stopAfterError(code, _): "stopAfterError(\(code))"
+        case let .ignoreError(code, _): "ignoreError(\(code))"
+        case let .ignoreIdleError(code): "ignoreIdleError(\(code))"
+        case let .cleanPrintError(code, _): "cleanPrintError(\(code))"
+        case let .closeErrorDialog(code): "closeErrorDialog(\(code))"
+        case let .amsControl(action, remindDisable): "amsControl(\(action.rawValue), remindDisable: \(remindDisable))"
+        case .refreshNozzle: "refreshNozzle"
+        case .stopBuzzer: "stopBuzzer"
+        case .autoStopAMSDrying: "autoStopAMSDrying"
+        case .disableAirPurification: "disableAirPurification"
         }
+    }
+
+    // Bambu Studio sends the code as a decimal string here, unlike the hex one in uiop.
+    private func errorReply(command: String, code: Int, jobId: String, sequenceId: String) -> [String: Any] {
+        ["print": [
+            "sequence_id": sequenceId,
+            "command": command,
+            "err": "\(code)",
+            "param": "reserve",
+            "job_id": jobId,
+        ]]
     }
 }

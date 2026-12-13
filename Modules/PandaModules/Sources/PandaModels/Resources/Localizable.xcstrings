@@ -123,6 +123,16 @@
         }
       }
     },
+    "Abort" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
     "ABS" : {
       "localizations" : {
         "de" : {
@@ -493,6 +503,16 @@
         }
       }
     },
+    "Disable Purification for This Print" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luftreinigung für diesen Druck deaktivieren"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "de" : {
@@ -509,6 +529,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filament"
+          }
+        }
+      }
+    },
+    "Filament Extruded, Continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filament extrudiert, Weiter"
+          }
+        }
+      }
+    },
+    "Filament Loaded, Resume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filament geladen, Fortsetzen"
           }
         }
       }
@@ -543,12 +583,32 @@
         }
       }
     },
+    "Finished, Continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig, Weiter"
+          }
+        }
+      }
+    },
     "Front cover falling" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frontabdeckung fällt"
+          }
+        }
+      }
+    },
+    "Got it, Turn off the Fire Alarm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstanden, Feueralarm ausschalten."
           }
         }
       }
@@ -633,6 +693,26 @@
         }
       }
     },
+    "Ignore this and Resume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorieren und fortsetzen"
+          }
+        }
+      }
+    },
+    "Ignore. Don't Remind Next Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorieren. Nächstes Mal nicht daran erinnern"
+          }
+        }
+      }
+    },
     "Inspecting first layer" : {
       "localizations" : {
         "de" : {
@@ -713,6 +793,26 @@
         }
       }
     },
+    "No Reminder Next Time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Erinnerung beim nächsten Mal"
+          }
+        }
+      }
+    },
+    "Not Extruded Yet, Retry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht extrudiert, Erneut versuchen"
+          }
+        }
+      }
+    },
     "Nozzle %@ · Bed %@" : {
       "localizations" : {
         "de" : {
@@ -751,6 +851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fehlfunktion Nozzle-Temperatur"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -925,6 +1035,46 @@
         }
       }
     },
+    "Printer Error" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckerfehler"
+          }
+        }
+      }
+    },
+    "Printer Message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckermeldung"
+          }
+        }
+      }
+    },
+    "Printer Notice" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckerhinweis"
+          }
+        }
+      }
+    },
+    "Printer Warning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druckerwarnung"
+          }
+        }
+      }
+    },
     "Printing" : {
       "localizations" : {
         "de" : {
@@ -945,12 +1095,72 @@
         }
       }
     },
+    "Problem Solved and Resume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem gelöst und fortsetzen"
+          }
+        }
+      }
+    },
     "Purifying chamber air" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chamber-Luft wird gereinigt"
+          }
+        }
+      }
+    },
+    "Recheck" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut prüfen"
+          }
+        }
+      }
+    },
+    "Resume (defects acceptable)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsetzen (Fehler akzeptabel)"
+          }
+        }
+      }
+    },
+    "Resume (problem solved)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsetzen (Problem gelöst)"
+          }
+        }
+      }
+    },
+    "Resume Printing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucken fortsetzen"
+          }
+        }
+      }
+    },
+    "Retry (problem solved)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen (Problem behoben)"
           }
         }
       }
@@ -1001,6 +1211,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stopp"
+          }
+        }
+      }
+    },
+    "Stop Drying" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trocknung beenden"
+          }
+        }
+      }
+    },
+    "Stop Printing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drucken stoppen"
           }
         }
       }

@@ -7,6 +7,7 @@ public final class MockMQTTService: MQTTServiceProtocol, @unchecked Sendable {
     private var stateContinuation: AsyncStream<MQTTConnectionState>.Continuation?
 
     public var lastCommand: PrinterCommand?
+    public private(set) var sentCommands: [PrinterCommand] = []
 
     public let stateStream: AsyncStream<MQTTConnectionState>
     public let messageStream: AsyncStream<PandaMQTTPayload>
@@ -55,6 +56,7 @@ public final class MockMQTTService: MQTTServiceProtocol, @unchecked Sendable {
 
     public func sendCommand(_ command: PrinterCommand) {
         lastCommand = command
+        sentCommands.append(command)
     }
 
     public func emit(_ payload: sending PandaMQTTPayload) {
